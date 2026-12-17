@@ -1,6 +1,6 @@
 # Why these choices
 
-Use these as evidence for experiments. Different projects need different worker counts and tools. Keep this note and internal links out of downstream projects.
+Use these as evidence for experiments. Different projects need different worker counts and tools.
 
 ## One failure hides the next
 
@@ -18,13 +18,6 @@ Try collecting all independent failures from a single real input, with file and 
 
 [Anthropic's always-on agent guide](https://claude.com/resources/articles/building-always-on-agents) distinguishes wakeups, persisted context and delivery. A queued instruction may still be waiting when the user comes back. Confirm the next useful action and keep compact recovery state. [Matt Pocock's interview and ticket skills](https://github.com/mattpocock/skills) informed the questions about product decisions and the emphasis on runnable slices. No external skill installation is required.
 
-## TypeScript Native field notes, private
+## Apply these lessons
 
-| What we observed | What to do next time |
-| --- | --- |
-| [An earlier stop persisted after its relevance changed](https://github.com/margelo/typescript-native/issues/568#issuecomment-7800479499). A missing caller was treated as a reason to idle. | Re-evaluate the exact operation. Build the caller and its dependencies in parallel on a reference. Before a full stop ask a separate reviewer which user-visible test could advance. |
-| [An interrupted suite had no terminal result](https://github.com/margelo/typescript-native/issues/568#issuecomment-7426912150). [Concurrent compilation](https://github.com/margelo/typescript-native/issues/568#issuecomment-7296219814) timed out while the compiled program took under a second. | Save terminal evidence outside the worker. Measure queue, compile and execution separately. Reduce competing builds or move one to a capable peer before adding more. |
-| [The independent native rebuild](https://github.com/margelo/typescript-native/issues/917#issuecomment-7801646747) needed the checker's adjacent declarations. [The optimized build](https://github.com/margelo/typescript-native/issues/917#issuecomment-7801841986) tested changed inputs. | Test an extracted archive on a clean host. Relocate the tool, hide the old engine, alter a source and compare generated behavior. Verify both a negative case and a positive case. |
-| [The compiler could rebuild itself](https://github.com/margelo/typescript-native/pull/2251) before [ordinary build and check landed](https://github.com/margelo/typescript-native/issues/917#issuecomment-7803107229). Application checks continued. | Track compiler reproduction, ordinary applications, installed behavior and distribution independently. Preserve the earlier success while working down the remaining list. |
-
-For a different product, keep the pattern and replace every example. Never transfer private project permissions, names, thresholds or release targets into another project.
+The [integration guide](integration.md) shows how to test a suspected dependency, deliver a working revision between machines and verify a change against a fixed installation. Keep internal issue links, team measurements and provider preferences in the private project record. Check repository visibility before sharing a reusable playbook.

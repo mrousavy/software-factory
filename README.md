@@ -2,7 +2,7 @@
 
 Give Codex a rough brief and tell it what you want to receive. It can interview you about the product, split implementation across available agents and machines, and keep checking the result through installation.
 
-[Read the skill](skills/software-factory/SKILL.md) · [See a game plan](skills/software-factory/assets/example.json) · [Research and TSN field notes](skills/software-factory/references/evidence.md)
+[Read the skill](skills/software-factory/SKILL.md) · [See a game plan](skills/software-factory/assets/example.json) · [Get an integration unstuck](skills/software-factory/references/integration.md) · [Research](skills/software-factory/references/evidence.md)
 
 ## Start a project
 
@@ -12,7 +12,11 @@ Open a chat in the **product's** workspace. Once the skill is installed, dictate
 
 The first useful result is a short playthrough against an actual build. The lead can start packaging on a second Mac while another worker implements the board. If you later change the target to a browser, the lead revises the acceptance check and reconciles work in flight.
 
-For a compiler, the equivalent check could be installing a build in an empty directory, rebuilding the compiler with it, then changing a source file and proving that the new output changes. For a library, install the package in a clean consumer for every supported platform. Tell the lead which registries and release actions you authorize.
+For a compiler, try keeping the installed tool fixed while changing its source in another checkout. Can it build the next version, and can that version still compile a real app? For a library, install the package in a clean consumer for every supported platform. Tell the lead which registries and release actions you authorize.
+
+If you want the team to keep improving the product after delivery, say what counts as worthwhile work. For example, add this to the game brief.
+
+> Once the game ships privately, keep the same install and resume checks passing. Fix reproducible problems that lose progress or block ordinary play. Leave new game modes for later. Stop when a second review finds only minor polish left.
 
 ## How it keeps working
 
@@ -22,10 +26,10 @@ When you request unattended work, the lead sets up a [scheduled follow-up](skill
 
 ## Install on another Mac
 
-Use a GitHub account with access to this private repo. Pick a stable checkout location. These commands create a user skill linked to the checkout.
+Pick a stable checkout location. These commands create a user skill linked to the checkout.
 
 ```sh
-gh repo clone mrousavy/software-factory "$HOME/Projects/software-factory"
+git clone https://github.com/mrousavy/software-factory.git "$HOME/Projects/software-factory"
 mkdir -p "$HOME/.agents/skills"
 ln -s "$HOME/Projects/software-factory/skills/software-factory" "$HOME/.agents/skills/software-factory"
 ```
