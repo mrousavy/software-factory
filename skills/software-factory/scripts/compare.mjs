@@ -18,7 +18,7 @@ function checked(run) {
   return new Map(Object.entries(run.cases))
 }
 
-export function compare(previous, candidate) {
+export function compare(previous, candidate, required) {
   const before = checked(previous)
   const after = checked(candidate)
   const lost = [],
@@ -34,16 +34,31 @@ export function compare(previous, candidate) {
       else unresolved.push(row)
     }
   }
-  return { from: previous.revision, to: candidate.revision, lost, gained, unresolved }
+  const report = { from: previous.revision, to: candidate.revision, lost, gained, unresolved }
+  if (required !== undefined) {
+    if (
+      !Array.isArray(required) ||
+      !required.length ||
+      !required.every((id) => typeof id === 'string' && id.trim()) ||
+      new Set(required).size !== required.length
+    )
+      throw new Error('Expected a nonempty array of distinct required case IDs')
+    report.unmet = required
+      .filter((id) => after.get(id) !== 'pass')
+      .map((id) => ({ id, status: after.get(id) ?? 'missing' }))
+  }
+  return report
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    if (process.argv.length !== 4)
-      throw new Error('Usage: node compare.mjs previous.json candidate.json')
-    const report = compare(...process.argv.slice(2).map((f) => JSON.parse(readFileSync(f, 'utf8'))))
+    const args = process.argv.slice(2)
+    if (args.length !== 2 && !(args.length === 4 && args[2] === '--require'))
+      throw new Error('Usage: node compare.mjs previous.json candidate.json [--require required.json]')
+    const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
+    const report = compare(read(args[0]), read(args[1]), args.length === 4 ? read(args[3]) : undefined)
     console.log(JSON.stringify(report, null, 2))
-    if (report.lost.length) process.exitCode = 1
+    if (report.lost.length || report.unmet?.length) process.exitCode = 1
   } catch (e) {
     console.error(e.message)
     process.exitCode = 2

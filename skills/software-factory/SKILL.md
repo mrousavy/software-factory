@@ -9,7 +9,7 @@ Own delivery. Start by identifying the next result a real user can observe. Keep
 
 ## Start or resume
 
-Look for an existing lead, project charter, plan, open reviews, running jobs and wake schedule before creating anything. Locate the private control directory named in the handoff. On recovery read [the recovery loop](references/continuity.md) first. Reconcile before reassigning. A monitor acts through the designated lead.
+Look for an existing lead, charter, plan, open reviews, running jobs and wake schedule. Locate the private control directory in the handoff. On recovery read [the recovery loop](references/continuity.md) first. Reconcile before reassigning. A monitor acts through the designated lead. Distinguish a fixed delivery from an explicit request to keep improving the product. Record the owner's stopping rule and any later change to it in both the charter and the wake instructions.
 
 ### New project
 
@@ -25,10 +25,10 @@ Use `node <skill>/scripts/plan.mjs <draft.json>` for a preview. Resume with `nod
 
 - Inspect questionable assignments first. Keep unrelated work moving. Pick the next ready batch by time to unblock the integrated example. Separate source ownership, builds, review and technical decisions. Use [T3](references/t3.md) when available, or native subagents and isolated workspaces. When alone, implement directly. Scale to independent work and measured resources.
 - Save each batch of unique reservations to the authoritative checkpoint before dispatch. If the save loses a race, reload and reconcile. Give the worker its base revision, allowed writes, required contracts, real input, expected result, tests, handoff destination and limits. Confirm a useful command or patch on the intended host. Keep one integration owner testing the assembled path.
-- If every worker hits the same first failure, capture a working reference. Test downstream pieces against it, collect distinct failures in one pass, and split by cause. Remove substitutions for the final run. Find interaction bugs by combining individually passing changes. See [field evidence](references/evidence.md) when choosing a strategy.
+- When one missing piece appears to block everyone, [test the dependency](references/integration.md). Assign the caller and its inputs together. Collect independent failures in one pass. Compare against a pinned reference, then remove every substitute for the real run.
 - Start independent review as soon as a testable revision exists. Resolve concrete blockers, keep the same implementer on repairs where practical, and recheck the changed behavior. Merge only with authority. Rerun the integrated consumer. Refresh the plan, checkpoint the result and dispatch the next tasks without waiting for a user message.
-- At each milestone, compare previously passing examples by ID, including any that disappeared. Apply [delivery checks](references/delivery.md). Keep going through all requested milestones. If work stalls, use [recovery](references/continuity.md) before considering a full stop.
+- At each milestone, compare prior passes and the owner's required cases by ID with [delivery checks](references/delivery.md). Preserve verified results as the next baseline. If further improvement is authorized, apply the [continuation test](references/continuity.md#after-a-milestone) before retiring any wake. If work stalls, use the same guide to recover.
 
 ## Report what shipped
 
-Show a working command or install link, exact revision and artifact, independent evidence, user-visible limitations and the next unresolved criterion. Distinguish built, verified, privately delivered and published. Say exactly what remains when authority or an external dependency blocks delivery. End recurring work after verified completion, cancellation or the user's explicit stop condition.
+Show a working command or install link, exact revision and artifact, independent evidence, user-visible limitations and the next unresolved criterion. Distinguish built, verified, privately delivered and published. Say exactly what remains when authority or an external dependency blocks delivery. End recurring work when the agreed stopping rule is met or the owner cancels.

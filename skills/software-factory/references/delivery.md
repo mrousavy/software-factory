@@ -23,9 +23,23 @@ For each blocked consumer, find a stable fixture, stub or known-good reference f
 ## Review and release
 
 - Challenge risky designs before building them. Review a concrete commit separately from its author. Reproduce findings against the actual acceptance inputs. Prioritize breakage of the agreed behavior, silent miscompilation, corrupt output, data loss, privacy, safety and release integrity. When the mandate allows, record bounded unrelated defects with evidence and a follow-up. Never count failures as passes.
-- On integration rerun changed and interacting paths. Compare case identities as well as counts with `node <skill>/scripts/compare.mjs previous.json candidate.json`. Use the same environment and suite. Record revisions and use `{"revision":"abc123","cases":{"install":"pass","bad-input":"fail","offline":"skip"}}`. A missing, skipped or failing prior pass needs explanation. Focused runs have their own baselines. Reuse scoped evidence only when the relevant inputs match.
-- Reserve a full integrated run for meaningful risk, milestones and release qualification. Keep its process observable after the launch session ends. Sample real downstream consumers, including invalid input, changed input, clean install and upgrade. Test in isolation from the development checkout and undeclared engines. For a self-hosted tool, relocate A, rebuild B from the actual source, change the input, run B, regenerate with B and compare C. Inspect dependencies and test ordinary consumers with both.
+- On integration rerun changed and interacting paths. Keep a full integrated run for meaningful risk, milestones and release qualification. Keep its process observable after the launch session ends. Test clean installation and upgrade in isolation from the development checkout and undeclared engines. For self-hosting or other migrations, [hold the starting tool fixed](integration.md#check-the-next-change).
 - Finish the repository with useful setup instructions, a minimal runnable example, compatibility and known limits, test commands, versioned artifacts, supportable CI and a recovery path. Resolve licensing and signing authority before public release. Apply only relevant destinations. A CLI might require npm and direct downloads. A native library might need Maven Central, SwiftPM tags and a clean Gradle or Xcode consumer. A game might require a signed installer, store package or playable web build.
 - For each requested channel record destination, identity, version, tested source tree, artifact digest and qualifications. Produce a private candidate and exercise the real install before publication. Verify authority and credentials separately. Check for an existing version before mutating a registry. After an uncertain response, read the registry before any retry. Verify the published version with a new consumer and record rollback or forward-fix instructions. If only private staging is authorized, report that state and keep any required publication open.
 
-The comparison tool exits 1 for a lost pass and 2 for invalid input. Exit 0 only means no previous pass disappeared or got worse. Examine `unresolved` for pre-existing failures, newly failing cases and missing checks. A required failure such as undo after relaunch still blocks acceptance even when both builds fail it.
+## Protect the baseline
+
+List the required checks from the charter **before** reading the test output. If a runner skips an entire platform in both builds, comparing the two reports alone can look clean. Give different IDs to a simulator launch, a physical device run and a desktop simulation. Keep results from different builds or routes separate. Pin artifact, suite, inputs and environment with each report. Reuse evidence only when the relevant inputs match.
+
+Run this example from the skill folder in a scratch copy. Two reports omit the same required test.
+
+```sh
+printf '%s\n' '["launch","offline-resume"]' > required.json
+printf '%s\n' '{"revision":"one","cases":{"launch":"pass"}}' > previous.json
+printf '%s\n' '{"revision":"two","cases":{"launch":"pass","sound":"pass"}}' > candidate.json
+node scripts/compare.mjs previous.json candidate.json --require required.json
+```
+
+Expect exit 1 and `offline-resume` marked `missing` in `unmet`. Supply a nonempty JSON array of distinct case IDs. The candidate must pass each one. The tool also reports any previous pass that failed, was skipped or disappeared in `lost`, even outside the list. Either finding exits 1. Invalid input exits 2.
+
+For a focused regression run, omit `--require` and compare against a matching focused baseline. Exit 0 then means only that prior passes survived. Inspect `unresolved` for other failures and coverage gaps before accepting the build. Preserve the logs behind each reported result.
