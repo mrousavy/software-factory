@@ -1,0 +1,100 @@
+{
+  "id": "harbor-lights",
+  "repo": "local",
+  "outcome": "A player can install a signed offline puzzle game on macOS, finish a board and resume after relaunch.",
+  "finish": "install",
+  "hosts": [
+    {
+      "id": "builder",
+      "slots": 2,
+      "capabilities": [
+        "macos",
+        "sign"
+      ]
+    },
+    {
+      "id": "worker",
+      "slots": 2,
+      "capabilities": [
+        "macos"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "play",
+      "title": "Play one deterministic board",
+      "milestone": "First playable",
+      "writes": [
+        "game/board",
+        "game/input"
+      ],
+      "accept": "A seeded 3x3 board opens. One legal tap flips the center and its four neighbors. Replaying a recorded win shows the solved screen."
+    },
+    {
+      "id": "pack",
+      "title": "Install an unsigned development build",
+      "milestone": "First playable",
+      "writes": [
+        "packaging"
+      ],
+      "requires": [
+        "macos"
+      ],
+      "accept": "A clean Mac can open the packaged shell without a dev server. Use the existing shell until play lands."
+    },
+    {
+      "id": "save",
+      "title": "Resume an interrupted puzzle",
+      "milestone": "Offline release",
+      "needs": [
+        "play"
+      ],
+      "writes": [
+        "game/save"
+      ],
+      "accept": "After two taps, force quit and relaunch offline. The board and move counter match. A truncated save starts a clean board with a warning."
+    },
+    {
+      "id": "review",
+      "title": "Challenge the saved-state and distribution contracts",
+      "milestone": "Offline release",
+      "needs": [
+        "play",
+        "pack"
+      ],
+      "kind": "review",
+      "accept": "Reproduce the two-tap board against the format spec and inspect the archive layout. Report a counterexample or a verdict with the exact revision."
+    },
+    {
+      "id": "candidate",
+      "title": "Build the authorized private release",
+      "milestone": "Offline release",
+      "needs": [
+        "save",
+        "pack",
+        "review"
+      ],
+      "requires": [
+        "sign"
+      ],
+      "writes": [
+        "release"
+      ],
+      "accept": "Run regressions and package the integrated commit with the authorized identity. Record the version, signature status and archive digest."
+    },
+    {
+      "id": "install",
+      "title": "Verify an offline install from the private release",
+      "milestone": "Offline release",
+      "needs": [
+        "candidate"
+      ],
+      "kind": "verify",
+      "requires": [
+        "macos"
+      ],
+      "accept": "Install the exact distributed archive into a clean account. Verify its signature, launch offline, win, relaunch at two moves, then uninstall. Link the receipt."
+    }
+  ]
+}
