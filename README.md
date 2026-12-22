@@ -12,6 +12,8 @@ Open a chat in the **product's** workspace. Once the skill is installed, dictate
 
 The first useful result is a short playthrough against an actual build. The lead can start packaging on a second Mac while another worker implements the board. If you later change the target to a browser, the lead revises the acceptance check and reconciles work in flight.
 
+You can leave out the date. On a running project, a follow-up can be as short as “Make saves work offline.” The lead gives the first available builder to the [next check](skills/software-factory/references/plan.md#choose-the-next-check), sets its own inspection time and follows the result through integration. For saves, that means making two moves, quitting and reopening the same board offline.
+
 For a compiler, try keeping the installed tool fixed while changing its source in another checkout. Can it build the next version, and can that version still compile a real app? For a library, install the package in a clean consumer for every supported platform. Tell the lead which registries and release actions you authorize.
 
 If you want the team to keep improving the product after delivery, say what counts as worthwhile work. For example, add this to the game brief.

@@ -103,6 +103,7 @@ function graph(p) {
     check(ordered.size === tasks.size, 'The finish task must depend on every planned outcome')
   }
   for (const id of tasks.keys()) visit(id)
+  if (p.nextProof !== undefined) check(tasks.has(p.nextProof), 'Set nextProof to an existing task id')
   const running = p.tasks.filter(active)
   for (const [i, t] of running.entries())
     for (const u of running.slice(i + 1))
@@ -113,14 +114,28 @@ export function validate(plan) {
   graph(plan)
 }
 
+// Other work can keep the whole project active while the next user check has no owner.
+function proofStatus(target, path, result) {
+  const relevant = (t) => path.has(t.id)
+  if (done(target)) return 'done'
+  if (result.inspect.some((id) => path.has(id))) return 'inspect'
+  if (result.proposals.some(relevant)) return 'ready'
+  if (result.active.some((id) => path.has(id))) return 'active'
+  return 'waiting'
+}
+
 export function schedule(plan, now = Date.now()) {
   const { hosts, tasks, order } = graph(plan)
   const running = plan.tasks.filter(active)
   const depth = new Map()
+  const path = new Set(plan.nextProof ? [plan.nextProof] : [])
+  const priority = (a, b) => Number(path.has(b.id)) - Number(path.has(a.id))
   for (const id of order) {
     const d = (depth.get(id) ?? 0) + 1
-    for (const parent of tasks.get(id).needs ?? [])
+    for (const parent of tasks.get(id).needs ?? []) {
+      if (path.has(id)) path.add(parent)
       depth.set(parent, Math.max(d, depth.get(parent) ?? 0))
+    }
   }
   const eligible = (t) => hosts.filter((h) => h.slots && canRun(t, h))
   const slots = new Map(
@@ -178,7 +193,9 @@ export function schedule(plan, now = Date.now()) {
     })
     .sort(
       (a, b) =>
-        (depth.get(b.id) ?? 0) - (depth.get(a.id) ?? 0) || eligible(a).length - eligible(b).length,
+        priority(a, b) ||
+        (depth.get(b.id) ?? 0) - (depth.get(a.id) ?? 0) ||
+        eligible(a).length - eligible(b).length,
     )
   for (const t of candidates) {
     const possible = eligible(t)
@@ -198,7 +215,17 @@ export function schedule(plan, now = Date.now()) {
         : blocked.length || waiting.length
           ? 'stalled'
           : 'verify-delivery'
-  return { state, proposals, active: running.map((t) => t.id), inspect, quarantine, blocked, waiting }
+  const result = { state, proposals, active: running.map((t) => t.id), inspect, quarantine, blocked, waiting }
+  if (plan.nextProof) {
+    // Keep the display order useful to a lead taking just the first suggestion.
+    proposals.sort(priority)
+    const id = plan.nextProof
+    result.proof = { id, state: proofStatus(tasks.get(id), path, result) }
+    if (result.proof.state === 'waiting') {
+      result.proof.on = [...blocked, ...waiting].filter((t) => path.has(t.id) && !t.needs).map((t) => t.id)
+    }
+  }
+  return result
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

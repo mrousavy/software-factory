@@ -1,4 +1,4 @@
 interface:
   display_name: "Software Factory"
   short_description: "Lead a large project from voice brief to verified delivery"
-  default_prompt: "Use $software-factory to turn my brief into a tested release. Clarify what ships, challenge the plan and work unattended in parallel until the agreed outcome is verified."
+  default_prompt: "Use $software-factory to deliver my project. Pick the next user-visible check, set your own checkpoints and work unattended in parallel until the agreed outcome is verified."
