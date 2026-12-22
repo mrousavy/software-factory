@@ -3,6 +3,7 @@
   "repo": "local",
   "outcome": "A player can install a signed offline puzzle game on macOS, finish a board and resume after relaunch.",
   "finish": "install",
+  "nextProof": "play",
   "hosts": [
     {
       "id": "builder",

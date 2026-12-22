@@ -154,3 +154,89 @@ test('a reopened prerequisite quarantines a live writer without releasing files 
   )
   assert.deepEqual(result.waiting, [{ id: 'other', conflictsWith: 'ui' }])
 })
+
+// The manual is required at release. The next thing a user needs to see is a saved board.
+function delivery() {
+  const plan = make(
+    task('copy'),
+    task('translate', { needs: ['copy'] }),
+    task('typeset', { needs: ['translate'] }),
+    task('book', { needs: ['typeset'] }),
+    task('board'),
+    task('save', { needs: ['board'] }),
+    task('resume', { kind: 'verify', writes: [], needs: ['save'] }),
+    task('install', { kind: 'verify', writes: [], needs: ['book', 'resume'] }),
+  )
+  return { ...plan, finish: 'install', nextProof: 'resume' }
+}
+
+test('the next user check gets the only slot ahead of a longer chain', () => {
+  const p = delivery()
+  assert.equal(schedule(p).proposals[0].id, 'board')
+  assert.deepEqual(schedule(p).proof, { id: 'resume', state: 'ready' })
+  delete p.nextProof
+  assert.equal(schedule(p).proposals[0].id, 'copy')
+  assert.equal('proof' in schedule(p), false)
+})
+
+test('prioritize a proof without dropping unrelated reviews or work on another host', () => {
+  const p = delivery()
+  p.hosts = [{ id: 'mac', slots: 1 }, { id: 'pc', slots: 1 }]
+  p.tasks[1].needs = []
+  p.tasks[1].kind = 'review'
+  p.tasks[1].writes = []
+  p.tasks.at(-1).needs.push('copy')
+  p.tasks[4].requires = ['play']
+  p.hosts[1].capabilities = ['play']
+  const r = schedule(p)
+  assert.deepEqual(r.proposals.map((t) => t.id), ['board', 'translate', 'copy'])
+  assert.equal(r.proposals[0].host, 'pc')
+  assert.equal(r.proposals[2].host, 'mac')
+})
+
+test('unrelated work cannot mask a blocked proof or displace its live owner', () => {
+  const p = delivery()
+  Object.assign(p.tasks[4], blocked)
+  const r = schedule(p, 0)
+  assert.equal(r.state, 'ready')
+  assert.deepEqual(r.proof, { id: 'resume', state: 'waiting', on: ['board'] })
+  Object.assign(p.tasks[0], live)
+  const busy = schedule(p, 0)
+  assert.equal(busy.state, 'active')
+  assert.deepEqual(busy.proof, r.proof)
+  p.tasks[4] = task('board')
+  const occupied = schedule(p, 0)
+  assert.deepEqual(occupied.proof, r.proof)
+  assert.deepEqual(occupied.active, ['copy'])
+  assert.equal(occupied.waiting.find((t) => t.id === 'board').reason, 'build slots occupied')
+})
+
+test('the proof distinguishes healthy work, due inspection and a passed check from final delivery', () => {
+  const p = delivery()
+  Object.assign(p.tasks[4], live)
+  const when = Date.parse(live.checkAt)
+  assert.equal(schedule(p, when - 1).proof.state, 'active')
+  assert.equal(schedule(p, when).proof.state, 'inspect')
+  Object.assign(p.tasks[4], passed)
+  Object.assign(p.tasks[5], passed)
+  Object.assign(p.tasks[6], passed)
+  const r = schedule(p)
+  assert.equal(r.proof.state, 'done')
+  assert.equal(r.state, 'ready')
+  assert.equal(r.proposals[0].id, 'copy')
+})
+
+test('a quarantined proof requires inspection even before its next scheduled check', () => {
+  const p = delivery()
+  Object.assign(p.tasks[5], live)
+  const r = schedule(p, 0)
+  assert.equal(r.proof.state, 'inspect')
+  assert.deepEqual(r.quarantine, [{ id: 'save', needs: ['board'] }])
+})
+
+test('a proof must exist and cannot hide a disconnected final check', () => {
+  const p = delivery()
+  assert.throws(() => validate({ ...p, nextProof: 'ghost' }), /nextProof/)
+  p.tasks.at(-1).needs = ['book']
+  assert.throws(() => validate(p), /every planned/)
+})

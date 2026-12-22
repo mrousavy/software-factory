@@ -30,11 +30,28 @@ Start from [the example](../assets/example.json). Replace the contents. Never ru
 | `tasks` | Array. Every task has `id`, `title`, `milestone` and `accept`. `needs` lists only hard predecessors by ID. `requires` lists capabilities that must coexist on a host. |
 | `kind` | `work` by default, with `writes` listing files or directories relative to the repo, or `.` for exclusive ownership. `verify` uses isolated output and a slot. `review` and `decision` use no build slots. These three leave shared sources untouched. |
 | `finish` | Set this to the ID of the final clean consumer check. If set, it must transitively depend on every task. Keep optional backlog outside this plan. |
+| `nextProof` | ID of the next task whose result a user can try. Give it and its prerequisites first choice of available slots. |
 | `status` | `todo` by default. `active` needs `owner`, `host`, `next`, and `checkAt`. `blocked` needs `reason`, `next` and `checkAt`. `done` needs `evidence` linked to verified acceptance for this task. |
 
 `checkAt` is the next inspection time, ISO 8601 with timezone. It never expires a writer's rights by itself. A reserved but unconfirmed launch stays active with an early inspection. Include the attempt in `owner`, e.g. `save-2`. Track a still-running blocked writer as active. Once the writer has actually stopped, release the claim. Use full relative paths, including generated files, manifests and test fixtures. Resolve symlinks before comparing. The path check is lexical. Model hidden contract dependencies explicitly. Separate branches do not prevent incompatible edits.
 
-`node <skill>/scripts/plan.mjs <plan.json>` validates and prints JSON. It never launches anything. `proposals` prioritizes longer chains and scarce resources, then fits non-overlapping work to available hosts. It can rearrange proposed assignments. A host slot is a ceiling. Override the heuristic if a shorter chain has higher value or a proposed run consumes too many resources. Bound reviews by real provider capacity. Run heavy review tests as `verify`. `waiting` explains withheld work. `inspect` calls for observation immediately. `stalled` means nothing is running or dispatchable in the snapshot. `verify-delivery` means inspect the actual artifact. Neither conclusion proves reality.
+## Choose the next check
+
+In the game example, start with `nextProof: "play"`. Once a real board works, move to `"save"`. Keep `finish: "install"` for the whole release. Pointing both at the final task gives every branch equal priority.
+
+Run `node <skill>/scripts/plan.mjs <plan.json>` to preview assignments. Within each priority group the planner favors longer chains and scarce capabilities. Omit `nextProof` for a plan with no preferred outcome. Only proposed assignments can move. Independent reviews and decisions remain available. Schedule heavy tests as `verify`. Before assigning a long job to the only builder, check when the next review will free work for that builder.
+
+Read `proof.state` alongside the overall `state`. The manual can be progressing while the save check waits.
+
+| Proof state | Action |
+| --- | --- |
+| `ready` | Reserve and send the proposed work. |
+| `active` | Confirm a real attempt is running. Look for its next result. |
+| `inspect` | Reconcile due checks, unavailable hosts or invalidated inputs. Keep independent work moving. |
+| `waiting` | Look up the IDs in `proof.on` under `waiting` or `blocked`. Check the specific file owner, capacity or dependency. A short wait for a healthy build is normal. |
+| `done` | Verify the evidence and choose the next check within the mandate. |
+
+The planner never launches anything. Overall `stalled` means nothing is running or dispatchable in this snapshot. `verify-delivery` means inspect the actual artifact.
 
 ## Hand off
 
